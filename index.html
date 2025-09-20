@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professor Layton - Hint Coin Birthday Game</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@400;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background: #000;
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cake-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: url('cake.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        
+        
+        .candles {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+        }
+        
+        .candle {
+            width: 8px;
+            height: 40px;
+            background: linear-gradient(to bottom, #FFD700 0%, #FFA500 100%);
+            border-radius: 4px;
+            position: relative;
+        }
+        
+        .candle::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 12px;
+            background: radial-gradient(circle, #FF4500 0%, #FF6347 70%, transparent 70%);
+            border-radius: 50%;
+            animation: flicker 2s infinite alternate;
+        }
+        
+        @keyframes flicker {
+            0% { opacity: 0.8; transform: translateX(-50%) scale(1); }
+            100% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+        }
+        
+        .hint-area {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px dashed #FFD700;
+            opacity: 0;
+            transition: all 0.3s ease;
+            background: radial-gradient(circle, rgba(255,215,0,0.3) 0%, transparent 70%);
+        }
+        
+        .hint-area:hover {
+            opacity: 0.7;
+            transform: scale(1.1);
+        }
+        
+        .hint-area.found {
+            opacity: 1;
+            border: 3px solid #FFD700;
+            background: radial-gradient(circle, rgba(255,215,0,0.8) 0%, transparent 70%);
+        }
+        
+        .hint-area.coin1 { top: 7%; left: 46%; }
+        .hint-area.coin2 { top: 7%; left: 49%; }
+        .hint-area.coin3 { top: 7%; left: 53%; }
+        
+        
+        
+        @keyframes coinAppear {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.3) rotate(180deg);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(1) rotate(360deg);
+                opacity: 1;
+            }
+        }
+        
+        .progress {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.5em;
+            color: #FFD700;
+            font-weight: 600;
+            background: rgba(0,0,0,0.7);
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 2px solid #FFD700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            z-index: 100;
+        }
+        
+        .victory-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .victory-content {
+            background: linear-gradient(145deg, #FFD700 0%, #FFA500 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            border: 5px solid #B8860B;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            animation: victoryPulse 2s infinite alternate;
+        }
+        
+        .victory-content h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 3em;
+            color: #8B4513;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .victory-content p {
+            font-size: 1.5em;
+            color: #654321;
+            margin-bottom: 20px;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #FFD700;
+            animation: confettiFall 3s linear infinite;
+        }
+        
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes victoryPulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="progress" id="progress">
+            Hint Coins Found: <span id="coinCount">0</span>/3
+        </div>
+        
+        <div class="cake-container" id="cakeContainer">
+            <!-- Hint coin areas -->
+            <div class="hint-area coin1" data-coin="1"></div>
+            <div class="hint-area coin2" data-coin="2"></div>
+            <div class="hint-area coin3" data-coin="3"></div>
+            
+            <!-- Hint coins -->
+            <div class="hint-coin coin1" id="hintCoin1"></div>
+            <div class="hint-coin coin2" id="hintCoin2"></div>
+            <div class="hint-coin coin3" id="hintCoin3"></div>
+        </div>
+    </div>
+    
+    <div class="victory-message" id="victoryMessage">
+        <div class="victory-content">
+            <h2>🎉 Happy Birthday! 🎉</h2>
+            <p>Congratulations! You've found all the hint coins!</p>
+            <p>Professor Layton would be proud of your detective skills!</p>
+        </div>
+    </div>
+
+    <script>
+        let foundCoins = 0;
+        const totalCoins = 3;
+        
+        // Audio context for sound effects
+        let audioContext;
+        
+        function initAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (e) {
+                console.log('Web Audio API not supported');
+            }
+        }
+        
+        function playCoinSound() {
+            const audio = new Audio('coin.wav');
+            audio.play().catch(e => console.log('Audio play failed:', e));
+        }
+        
+        function playVictorySound() {
+            if (!audioContext) return;
+            
+            // Play a celebratory melody
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // C, E, G, C (octave)
+            
+            notes.forEach((frequency, index) => {
+                setTimeout(() => {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                    
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.5);
+                }, index * 200);
+            });
+        }
+        
+        function createConfetti() {
+            const colors = ['#FFD700', '#FF69B4', '#87CEEB', '#98FB98', '#FFB6C1'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 2 + 's';
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 5000);
+                }, i * 50);
+            }
+        }
+        
+        function showVictory() {
+            const victoryMessage = document.getElementById('victoryMessage');
+            victoryMessage.style.display = 'flex';
+            playVictorySound();
+            createConfetti();
+        }
+        
+        function foundCoin(coinNumber) {
+            if (foundCoins >= totalCoins) return;
+            
+            foundCoins++;
+            document.getElementById('coinCount').textContent = foundCoins;
+            
+            // Show the hint coin
+            const hintCoin = document.getElementById(`hintCoin${coinNumber}`);
+            const hintArea = document.querySelector(`.coin${coinNumber}`);
+            
+            hintCoin.style.display = 'block';
+            hintCoin.style.top = hintArea.style.top;
+            hintCoin.style.left = hintArea.style.left;
+            hintArea.classList.add('found');
+            
+            // Play sound
+            playCoinSound();
+            
+            // Check if all coins found
+            if (foundCoins === totalCoins) {
+                setTimeout(showVictory, 1000);
+            }
+        }
+        
+        // Add click event listeners to hint areas
+        document.querySelectorAll('.hint-area').forEach(area => {
+            area.addEventListener('click', (e) => {
+                const coinNumber = e.target.dataset.coin;
+                if (!e.target.classList.contains('found')) {
+                    foundCoin(coinNumber);
+                }
+            });
+        });
+        
+        // Initialize audio on first user interaction
+        document.addEventListener('click', initAudio, { once: true });
+        document.addEventListener('touchstart', initAudio, { once: true });
+        
+        // Add some sparkle effects to hint areas
+        setInterval(() => {
+            document.querySelectorAll('.hint-area:not(.found)').forEach(area => {
+                area.style.boxShadow = '0 0 20px rgba(255,215,0,0.5)';
+                setTimeout(() => {
+                    area.style.boxShadow = 'none';
+                }, 500);
+            });
+        }, 2000);
+    </script>
+</body>
+</html>
